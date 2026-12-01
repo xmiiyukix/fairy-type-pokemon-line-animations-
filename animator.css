@@ -1,0 +1,447 @@
+/* All styling for the Animator app. Its code only attaches class names. */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 100%; height: 100%; overflow: hidden; }
+
+/* Share palette colors with the app and the cursor particles beside it. */
+#app {
+  --pokeball-icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.6'%3E%3Ccircle cx='12' cy='12' r='9.6'/%3E%3Ccircle cx='12' cy='12' r='3.3'/%3E%3Cpath d='M2.4 12h6.3m6.6 0h6.3'/%3E%3C/svg%3E");
+  --paper: #fdf2f8;
+  --ink: #701a2e;
+  --border: #fbcfe8;
+  --panel: #fce7f3;
+  --button: #f9a8d4;
+  --accent: #f472b6;
+  --header: #f9d5e5;
+  --strong: #ad1457;
+  --secondary: #8351ae;
+  --line: #70364f;
+  --arrow-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 5.4Q3 3 5.4 3H12.4Q15.4 3 13.4 5L11.8 6.6Q11.4 7 11.8 7.4L18.8 14.4Q20.4 16 18.8 17.6L17.6 18.8Q16 20.4 14.4 18.8L7.4 11.8Q7 11.4 6.6 11.8L5 13.4Q3 15.4 3 12.4Z' fill='%23f9a8d4' stroke='%2370364f' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, auto;
+}
+
+#app:has(> .app[data-palette="lavender"]) {
+  --paper: #f7f2ff;
+  --ink: #432460;
+  --border: #e3d5f9;
+  --panel: #efe5fb;
+  --button: #d7bdf5;
+  --accent: #b38ae6;
+  --header: #e6d5f7;
+  --strong: #6b399b;
+  --secondary: #7854a3;
+  --line: #583875;
+  --arrow-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 5.4Q3 3 5.4 3H12.4Q15.4 3 13.4 5L11.8 6.6Q11.4 7 11.8 7.4L18.8 14.4Q20.4 16 18.8 17.6L17.6 18.8Q16 20.4 14.4 18.8L7.4 11.8Q7 11.4 6.6 11.8L5 13.4Q3 15.4 3 12.4Z' fill='%23d7bdf5' stroke='%23583875' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, auto;
+}
+
+#app:has(> .app[data-palette="mint"]) {
+  --paper: #effbf5;
+  --ink: #194a3b;
+  --border: #c6e9d9;
+  --panel: #e0f6eb;
+  --button: #a9e0c8;
+  --accent: #75c9a7;
+  --header: #d3efe2;
+  --strong: #256b53;
+  --secondary: #397958;
+  --line: #285747;
+  --arrow-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Cpath d='M3 5.4Q3 3 5.4 3H12.4Q15.4 3 13.4 5L11.8 6.6Q11.4 7 11.8 7.4L18.8 14.4Q20.4 16 18.8 17.6L17.6 18.8Q16 20.4 14.4 18.8L7.4 11.8Q7 11.4 6.6 11.8L5 13.4Q3 15.4 3 12.4Z' fill='%23a9e0c8' stroke='%23285747' stroke-width='1.6' stroke-linejoin='round'/%3E%3C/svg%3E") 4 4, auto;
+}
+
+/* ── Layout: two columns ─────────────────────────────────────────────────── */
+
+.app {
+  display: flex;
+  width: 100vw;
+  height: 100vh;
+  background: var(--paper);
+  color: var(--ink);
+  cursor: var(--arrow-cursor);
+  font-family: monospace;
+  font-size: 14px;
+}
+
+/* Left column: the code editor. */
+.code-col {
+  width: 42%;
+  min-width: 320px;
+  max-width: 720px;
+  flex-shrink: 0;
+  display: flex;
+  border-right: 1px solid var(--border);
+  background: var(--panel);
+}
+
+/* The code column stays in the DOM when collapsed, so CodeMirror keeps its
+   state; hiding it gives the right column the full width. */
+.app.code-hidden .code-col { display: none; }
+
+/* A small emoji button (the code pane's collapse toggle, and the playback
+   controls once they exist). */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--button);
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1;
+  padding: 5px 8px;
+}
+.icon-btn:hover { background: var(--accent); }
+
+/* ── Code panel (left column) ───────────────────────────────────────────── */
+
+.code-panel {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--header);
+  border-bottom: 1px solid var(--border);
+}
+.code-title {
+  color: var(--ink);
+  font-size: 16px;
+  letter-spacing: 1px;
+}
+
+/* Wrapper holding the editor. */
+.code-editor-wrap {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+  display: flex;
+}
+/* CodeMirror mount node: grows to fill the panel. */
+.code-editor {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  overflow: hidden;
+  background: var(--panel);
+}
+.code-editor .cm-editor { width: 100%; height: 100%; }
+
+/* Collapsible reference of the built-ins available to draw functions. */
+.reference {
+  margin: 8px 14px 0;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.reference-summary {
+  padding: 6px 12px;
+  cursor: pointer;
+  color: var(--strong);
+  font-size: 12px;
+  user-select: none;
+}
+.reference-summary:hover { color: var(--ink); }
+.reference-body {
+  padding: 4px 12px 10px;
+  border-top: 1px solid var(--border);
+}
+.reference-group { margin-top: 8px; }
+.reference-group-title {
+  color: var(--strong);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 4px;
+}
+.reference-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  padding: 1px 0;
+}
+.reference-sig {
+  color: var(--secondary);
+  font-size: 12px;
+  white-space: pre;
+}
+.reference-desc { color: var(--ink); font-size: 11px; }
+
+/* ── Animation area (right column) ──────────────────────────────────────── */
+
+.canvas-area {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--paper);
+  container-type: size;
+  /* Keep the drawing clear of the control bar along the bottom: the query
+     container's height is its content box, so the canvas squares up in the
+     space above the bar instead of running underneath it. */
+  padding-bottom: 52px;
+}
+
+.canvas-area::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  mask: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%20100%20100'%3E%3Cdefs%3E%3Cg%20id='ball'%20fill='none'%20stroke='black'%20stroke-width='2.6'%3E%3Ccircle%20cx='12'%20cy='12'%20r='9.6'/%3E%3Ccircle%20cx='12'%20cy='12'%20r='3.3'/%3E%3Cpath%20d='M2.4%2012h6.3m6.6%200h6.3'/%3E%3C/g%3E%3C/defs%3E%3Cg%20opacity='.18'%3E%3Cuse%20href='%23ball'%20x='13'%20y='13'/%3E%3Cuse%20href='%23ball'%20x='63'%20y='63'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 88px 88px repeat;
+  pointer-events: none;
+}
+
+.palette-picker {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 5px 4px 9px;
+  background: var(--paper);
+  border-radius: 10px;
+  color: var(--strong);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.palette-picker select {
+  background: var(--button);
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: normal;
+  padding: 5px;
+}
+
+/* The interpreter's List(Path) (or its error), shown as text before the
+   animation pane is built. */
+.output {
+  align-self: stretch;
+  margin: 0;
+  padding: 16px;
+  overflow: auto;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+/* Leave room for the reveal button, which only overlays this pane while the
+   code column is hidden. */
+.app.code-hidden .output { padding-top: 48px; }
+
+/* Button that reveals the code column again when it is hidden. */
+.reveal-code {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 10;
+}
+
+/* A centred square that fits the (possibly non-square) animation area. Give your
+   <canvas> this class, so that drawings aren't stretched. */
+.canvas {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  height: min(100cqw, 100cqh);
+  /* Never let the flex row shrink it when the error banner is present. */
+  flex: none;
+}
+
+.character-card {
+  position: absolute;
+  bottom: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: min(70%, 260px);
+  display: grid;
+  gap: 6px;
+  justify-items: center;
+  padding: 7px 14px;
+  border: 1px solid var(--button);
+  border-radius: 12px;
+  background: var(--panel);
+  color: var(--ink);
+  pointer-events: none;
+}
+
+.character-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-transform: capitalize;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.character-dots {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.character-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--button);
+}
+
+.character-dot.active {
+  background: var(--strong);
+}
+
+.drawing-arrows {
+  position: absolute;
+  inset-inline: clamp(8px, 3cqw, 24px);
+  top: 50cqh;
+  transform: translateY(-50%);
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.drawing-arrow {
+  width: clamp(32px, 7cqw, 44px);
+  aspect-ratio: 1;
+  border-radius: 35%;
+  color: var(--ink);
+  font-size: 26px;
+  pointer-events: auto;
+}
+
+.drawing-arrow:focus-visible {
+  outline: 2px solid var(--strong);
+  outline-offset: 3px;
+}
+
+/* The error from the most recent code, overlaid across the bottom of the
+   drawing, so a broken program is visible without hiding the animation. */
+.error-banner {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  /* Clear of the control bar along the bottom. */
+  bottom: 64px;
+  z-index: 10;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--ink) 10%, var(--paper));
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  word-break: break-word;
+  pointer-events: none;
+}
+/* ── Control bar ─────────────────────────────────────────────────────────── */
+
+/* The drawing library and the sliders, along the bottom of the animation. */
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  background: color-mix(in srgb, var(--paper) 94%, transparent);
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+}
+.controls-spacer { flex: 1; }
+
+.library {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.mystery-ball {
+  width: 14px;
+  height: 14px;
+  background: currentColor;
+  mask: var(--pokeball-icon) center / contain no-repeat;
+}
+
+.drawing-select {
+  background: var(--button);
+  color: var(--ink);
+  border: 1px solid var(--accent);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-family: inherit;
+  font-size: 12px;
+  max-width: 220px;
+  cursor: pointer;
+}
+.drawing-select:hover { background: var(--accent); }
+
+.control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.control-label {
+  color: var(--strong);
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.control-readout {
+  color: var(--secondary);
+  font-size: 11px;
+  min-width: 54px;
+  text-align: right;
+}
+.slider {
+  width: 110px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+
+/* Floating Poké Ball stamps from the mouse pointer. */
+.cursor-sparkle {
+  position: fixed;
+  z-index: 30;
+  width: var(--size);
+  height: var(--size);
+  pointer-events: none;
+  background-color: var(--button);
+  mask: var(--pokeball-icon) center / contain no-repeat;
+  animation: cursor-sparkle-fade 540ms ease-out both;
+}
+
+@keyframes cursor-sparkle-fade {
+  from { opacity: 0.95; transform: translate(-50%, -50%) rotate(var(--spin)); }
+  to { opacity: 0; transform: translate(-50%, calc(-50% + 15px)) rotate(var(--spin)) scale(0.55); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cursor-sparkle { display: none; }
+}
